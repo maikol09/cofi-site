@@ -30,6 +30,18 @@ function toggleNav() {
   if (menu) menu.classList.toggle('open');
 }
 
+// Track WhatsApp contacts as lead conversions.
+document.addEventListener('click', function (e) {
+  const whatsappLink = e.target.closest('a[href*="wa.me"]');
+  if (!whatsappLink || typeof oaiq !== 'function') return;
+
+  oaiq(
+    "measure",
+    "lead_created",
+    { type: "customer_action" }
+  );
+});
+
 // Mark active nav link
 (function() {
   const path = window.location.pathname;
