@@ -31,15 +31,29 @@ function toggleNav() {
 }
 
 // Track WhatsApp contacts as lead conversions.
+function trackWhatsAppLead() {
+  let sent = false;
+
+  const measure = () => {
+    if (sent || typeof window.oaiq !== 'function') return;
+
+    window.oaiq(
+      "measure",
+      "lead_created",
+      { type: "customer_action" }
+    );
+    sent = true;
+  };
+
+  // The Pixel SDK loads asynchronously; retry briefly if it is not ready yet.
+  measure();
+  if (!sent) window.setTimeout(measure, 250);
+  if (!sent) window.setTimeout(measure, 1000);
+}
+
 document.addEventListener('click', function (e) {
   const whatsappLink = e.target.closest('a[href*="wa.me"]');
-  if (!whatsappLink || typeof oaiq !== 'function') return;
-
-  oaiq(
-    "measure",
-    "lead_created",
-    { type: "customer_action" }
-  );
+  if (whatsappLink) trackWhatsAppLead();
 });
 
 // Mark active nav link
