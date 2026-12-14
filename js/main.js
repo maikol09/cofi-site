@@ -31,13 +31,33 @@ function toggleNav() {
 }
 
 // Track WhatsApp contacts as lead conversions.
+const COFI_PIXEL_ID = 'DSKNHgjPi5Y54QN4H9DHYh';
+
+function getOaiq() {
+  if (typeof window.oaiq === 'function') return window.oaiq;
+
+  const q = function () { q.q.push(arguments); };
+  q.q = [];
+  window.oaiq = q;
+  q('init', { pixelId: COFI_PIXEL_ID });
+
+  if (!document.querySelector('script[src="https://bzrcdn.openai.com/sdk/oaiq.min.js"]')) {
+    const sdk = document.createElement('script');
+    sdk.async = true;
+    sdk.src = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
+    document.head.appendChild(sdk);
+  }
+
+  return q;
+}
+
 function trackWhatsAppLead() {
   let sent = false;
 
   const measure = () => {
-    if (sent || typeof window.oaiq !== 'function') return;
+    if (sent) return;
 
-    window.oaiq(
+    getOaiq()(
       "measure",
       "lead_created",
       { type: "customer_action" }
